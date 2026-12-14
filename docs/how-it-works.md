@@ -62,7 +62,7 @@ DeckDisplay installs the open-source [Virtual Display Driver](https://github.com
 2. checks the SHA-256 against the pinned value and the file's Authenticode signature,
 3. writes the driver's settings: your main GPU, resolutions from 1280×720 to 3840×2160, and 60/90/120 Hz,
 4. installs the driver and creates the device (the same steps as Microsoft's `devcon` tool),
-5. gives the display the name **DeckDisplay** through a custom EDID, and falls back to the default name if the display doesn't appear with it,
+5. gives the display the name **DeckDisplay** through a custom EDID (the monitor shows up as "Generic Monitor (DeckDisplay)" in Windows and in Steam's display list), and falls back to the driver's default name if the display doesn't appear with it. Device Manager still lists the *adapter* as "Virtual Display Driver"; that name comes from the driver itself,
 6. restores your previous desktop layout so the extra screen doesn't sit on your desktop between streams.
 
 The virtual display stays installed but *inactive* between streams, so your mouse can't wander onto it.

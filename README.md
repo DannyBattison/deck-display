@@ -127,7 +127,7 @@ Steam keeps a UDP port (27031) open on the PC for exactly as long as a Remote Pl
 ## Limitations
 
 - **The stream signal is observed, not documented.** Valve doesn't publish the port behaviour, so a future Steam update could change it.
-- **One machine tested** (see [Requirements](#requirements)). The installer in particular has had limited real-world testing.
+- **One machine tested** (see [Requirements](#requirements)). On that machine the installer has been run end to end (uninstall, fresh install from the real GitHub download, offline install, then a full switch and restore), but it hasn't met other PCs, GPUs or antivirus setups yet.
 - **Windows only**, and it needs a virtual display driver, so it installs a driver on your PC. The driver is the open-source Virtual Display Driver; DeckDisplay installs one pinned, checksummed release.
 - **Monitors are off for the whole session**, by design.
 - Your desktop windows move onto the virtual display while the real monitors are off; Windows usually puts them back afterwards.
