@@ -67,6 +67,15 @@ dd_action dd_tracker_update(dd_tracker* t, int signal_present, uint32_t now_ms, 
 /* Call when a start attempt failed or the user restored manually: leave this stream alone. */
 void dd_tracker_abort(dd_tracker* t);
 
+/* ---- Remembering window positions across the switch ---------------------------------------- */
+
+/* Which top-level windows are worth remembering? Pass the window's style and extended style bits and
+ * its size. Rejects hidden windows, tool windows, windows that never take focus, and tiny ones. */
+int dd_window_trackable(uint32_t style, uint32_t ex_style, int width, int height);
+
+/* Has a window's remembered placement (normal rectangle + show state) changed? */
+int dd_placement_changed(int l1, int t1, int r1, int b1, int cmd1, int l2, int t2, int r2, int b2, int cmd2);
+
 /* ---- Virtual display driver setup --------------------------------------------------------- */
 
 /* Case-insensitive comparison of two hex strings (used to check a download against its pinned SHA-256). */

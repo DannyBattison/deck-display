@@ -111,6 +111,22 @@ void dd_tracker_abort(dd_tracker* t) {
 
 /* ------------------------------------------------------------------------------------------ */
 
+#define DD_WS_VISIBLE        0x10000000u
+#define DD_WS_EX_TOOLWINDOW  0x00000080u
+#define DD_WS_EX_NOACTIVATE  0x08000000u
+
+int dd_window_trackable(uint32_t style, uint32_t ex_style, int width, int height) {
+    if (!(style & DD_WS_VISIBLE)) return 0;
+    if (ex_style & (DD_WS_EX_TOOLWINDOW | DD_WS_EX_NOACTIVATE)) return 0;
+    return width >= 60 && height >= 30;
+}
+
+int dd_placement_changed(int l1, int t1, int r1, int b1, int cmd1, int l2, int t2, int r2, int b2, int cmd2) {
+    return l1 != l2 || t1 != t2 || r1 != r2 || b1 != b2 || cmd1 != cmd2;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+
 int dd_hex_equal(const char* a, const char* b) {
     if (!a || !b) return 0;
     for (; *a && *b; a++, b++) {

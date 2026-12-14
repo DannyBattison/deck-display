@@ -72,6 +72,7 @@ try {
     Check (Wait-ForLog "stream signal: UDP $Port opened") 'notices the stream signal appearing'
     Check (Wait-ForLog 'virtual display .* -> mode|virtual display driver not installed' 5) 'picks a virtual display mode (or reports the driver missing)'
     Check (Wait-ForLog '\[dry run\] Steam log reports client resolution 1280x800') 'reads the newest client resolution from the Steam log (not the old 1920x1080 line)'
+    Check (Wait-ForLog '\[dry run\] would remember \d+ window positions') 'counts the windows it would remember, without moving any'
     Check (Wait-ForLog '\[dry run\] would snapshot layout') 'says what it would do, without doing it'
 
     $udp.Close(); $udp = $null

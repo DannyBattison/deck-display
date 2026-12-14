@@ -28,9 +28,9 @@ if /i "%~1"=="test" goto :tests
 
 echo Building DeckDisplay %VER% ...
 cl /nologo /O1 /MT /GS- /W3 /DDD_VERSION=\"%VER%\" /Fobuild\ /Fe:build\DeckDisplay.exe ^
-   src\deckdisplay.c src\display.c src\setup.c src\hash.c src\logic.c ^
+   src\deckdisplay.c src\display.c src\setup.c src\hash.c src\logic.c src\windows_layout.c ^
    /link /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF ^
-   user32.lib shell32.lib iphlpapi.lib advapi32.lib ws2_32.lib winhttp.lib bcrypt.lib wintrust.lib crypt32.lib setupapi.lib newdev.lib ole32.lib
+   user32.lib shell32.lib iphlpapi.lib advapi32.lib ws2_32.lib winhttp.lib bcrypt.lib wintrust.lib crypt32.lib setupapi.lib newdev.lib ole32.lib dwmapi.lib
 if errorlevel 1 exit /b 1
 echo Built build\DeckDisplay.exe
 exit /b 0

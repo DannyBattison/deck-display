@@ -2,6 +2,10 @@
 
 Releases are published automatically for every commit that reaches `main`; the version is `VERSION` plus the build number (for example `v1.0.7`). The notes for each release are on the [releases page](https://github.com/DannyBattison/deck-display/releases).
 
+## Unreleased
+
+- Windows are no longer left tiny after a stream. DeckDisplay remembers every window's position, size and maximized/minimized state before switching to the virtual display and restores them after your monitors come back (two passes, to catch apps that move themselves during the change).
+
 ## 1.0
 
 First public version.

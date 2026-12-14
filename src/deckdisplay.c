@@ -26,6 +26,7 @@
 #include "logic.h"
 #include "setup.h"
 #include "vdd_manifest.h"
+#include "windows_layout.h"
 
 #define WM_TRAY       (WM_APP + 1)
 #define TIMER_POLL    1
@@ -50,6 +51,7 @@ static volatile LONG g_abort = 0;     /* a worker asked us to leave the current 
 static volatile LONG g_auto = 1;      /* automatic switching enabled */
 static wchar_t g_status[96] = L"Idle";
 static Snap g_snap;
+static WinLayout* g_wl;               /* where every window was before the switch */
 
 /* ---------------------------------------------------------------- logging */
 void LogMsg(const wchar_t* fmt, ...) {
@@ -177,6 +179,17 @@ static BOOL RestoreDisplays(const wchar_t* why) {
     if (have && s.paths != g_snap.paths) SnapFree(&s);
     if (ok) { SnapFree(&g_snap); DeleteFileW(g_markPath); DeleteFileW(g_snapPath); }
     LogMsg(L"restore %s; %d display(s) attached", ok ? L"ok" : L"FAILED", AttachedCount());
+    if (ok && g_wl) {
+        /* Windows shrank every window that was on a real monitor to fit the virtual display: put them back */
+        Sleep(1000);                                    /* let Windows settle after the monitors return */
+        int total = WinLayout_Count(g_wl);
+        int first = WinLayout_Restore(g_wl);
+        Sleep(700);
+        int second = WinLayout_Restore(g_wl);           /* a second pass catches windows that were still settling */
+        LogMsg(L"windows: put back %d of %d remembered windows (%d more on the second pass)", first, total, second);
+        WinLayout_Free(g_wl);
+        g_wl = NULL;
+    }
     return ok;
 }
 
@@ -202,6 +215,9 @@ static DWORD WINAPI StartWorker(LPVOID p) {
         for (int i = 0; i < 40 && !(got = ReadClientRes(&rw, &rh)); i++) Sleep(100);
         if (got) { LogMsg(L"[dry run] Steam log reports client resolution %dx%d (found +%lu ms after signal)", rw, rh, GetTickCount() - t0); SaveLastRes(rw, rh); }
         else LogMsg(L"[dry run] client resolution not found in Steam log");
+        WinLayout* probe = WinLayout_Capture();
+        LogMsg(L"[dry run] would remember %d window positions", WinLayout_Count(probe));
+        WinLayout_Free(probe);
         LogMsg(L"[dry run] would snapshot layout, attach virtual display as primary, detach real monitors");
         SetStatus(st, TRUE);
         InterlockedExchange(&g_busy, 0);
@@ -213,6 +229,9 @@ static DWORD WINAPI StartWorker(LPVOID p) {
     }
     HANDLE mk = CreateFileW(g_markPath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (mk != INVALID_HANDLE_VALUE) CloseHandle(mk);
+    WinLayout_Free(g_wl);
+    g_wl = WinLayout_Capture();                 /* before the switch: afterwards Windows will already have squashed them */
+    LogMsg(L"remembered %d window positions (+%lu ms after signal)", WinLayout_Count(g_wl), GetTickCount() - t0);
     BOOL ok = FastSwitch(vd, mw, mh, mhz);
     LogMsg(L"switch to virtual display only: %s (+%lu ms after signal; %d display(s) attached)", ok ? L"ok" : L"FAILED", GetTickCount() - t0, AttachedCount());
     if (!ok) {
@@ -422,6 +441,11 @@ static void SetupPaths(void) {
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show) {
     (void)prev; (void)cmd; (void)show;
+    {   /* exact window coordinates on monitors with different scaling */
+        typedef BOOL (WINAPI *SetDpiCtxFn)(HANDLE);
+        SetDpiCtxFn setDpi = (SetDpiCtxFn)GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDpiAwarenessContext");
+        if (setDpi) setDpi((HANDLE)(INT_PTR)-4);            /* per-monitor v2 */
+    }
     int argc = 0;
     wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     dd_options_default(&g_opt);

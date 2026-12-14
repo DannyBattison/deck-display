@@ -130,7 +130,7 @@ Steam keeps a UDP port (27031) open on the PC for exactly as long as a Remote Pl
 - **One machine tested** (see [Requirements](#requirements)). On that machine the installer has been run end to end (uninstall, fresh install from the real GitHub download, offline install, then a full switch and restore), but it hasn't met other PCs, GPUs or antivirus setups yet.
 - **Windows only**, and it needs a virtual display driver, so it installs a driver on your PC. The driver is the open-source Virtual Display Driver; DeckDisplay installs one pinned, checksummed release.
 - **Monitors are off for the whole session**, by design.
-- Your desktop windows move onto the virtual display while the real monitors are off; Windows usually puts them back afterwards.
+- Windows squash your open windows onto the virtual display while the real monitors are off. DeckDisplay remembers where every window was just before the switch and puts them back (size, position, maximized or minimized) once your monitors return. It can't move a window that belongs to an elevated (administrator) app unless DeckDisplay is elevated too, which only matters if UAC is on.
 
 ## Building from source
 

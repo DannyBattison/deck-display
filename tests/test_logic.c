@@ -296,6 +296,40 @@ static void test_tracker_idle_without_signal_stays_idle(void) {
     CHECK_EQ_INT(t.state, DD_IDLE);
 }
 
+/* ---------------------------------------------------------------------- window tracking */
+
+static void test_window_trackable_normal_window(void) {
+    CHECK(dd_window_trackable(0x10000000u, 0, 800, 600));            /* visible, plain */
+    CHECK(dd_window_trackable(0x10CF0000u, 0x100u, 1280, 720));      /* typical overlapped window with extras */
+}
+
+static void test_window_trackable_rejects_hidden(void) {
+    CHECK(!dd_window_trackable(0x00000000u, 0, 800, 600));
+}
+
+static void test_window_trackable_rejects_tool_and_noactivate(void) {
+    CHECK(!dd_window_trackable(0x10000000u, 0x00000080u, 800, 600)); /* WS_EX_TOOLWINDOW */
+    CHECK(!dd_window_trackable(0x10000000u, 0x08000000u, 800, 600)); /* WS_EX_NOACTIVATE */
+    CHECK(!dd_window_trackable(0x10000000u, 0x08000080u, 800, 600)); /* both */
+}
+
+static void test_window_trackable_rejects_tiny(void) {
+    CHECK(!dd_window_trackable(0x10000000u, 0, 59, 600));
+    CHECK(!dd_window_trackable(0x10000000u, 0, 800, 29));
+    CHECK(dd_window_trackable(0x10000000u, 0, 60, 30));              /* exactly at the limit */
+    CHECK(!dd_window_trackable(0x10000000u, 0, 0, 0));
+    CHECK(!dd_window_trackable(0x10000000u, 0, -5, 600));
+}
+
+static void test_placement_changed(void) {
+    CHECK(!dd_placement_changed(10, 20, 810, 620, 1, 10, 20, 810, 620, 1));
+    CHECK(dd_placement_changed(10, 20, 810, 620, 1, 11, 20, 810, 620, 1));    /* left */
+    CHECK(dd_placement_changed(10, 20, 810, 620, 1, 10, 21, 810, 620, 1));    /* top */
+    CHECK(dd_placement_changed(10, 20, 810, 620, 1, 10, 20, 811, 620, 1));    /* right */
+    CHECK(dd_placement_changed(10, 20, 810, 620, 1, 10, 20, 810, 621, 1));    /* bottom */
+    CHECK(dd_placement_changed(10, 20, 810, 620, 1, 10, 20, 810, 620, 3));    /* maximized vs normal */
+}
+
 /* ---------------------------------------------------------------------- hex + hashing */
 
 static void test_hex_equal(void) {
@@ -653,6 +687,13 @@ int main(void) {
     RUN_TEST(test_tracker_abort_when_idle_is_harmless);
     RUN_TEST(test_tracker_millisecond_counter_wraps);
     RUN_TEST(test_tracker_idle_without_signal_stays_idle);
+
+    printf("\nwindow tracking\n");
+    RUN_TEST(test_window_trackable_normal_window);
+    RUN_TEST(test_window_trackable_rejects_hidden);
+    RUN_TEST(test_window_trackable_rejects_tool_and_noactivate);
+    RUN_TEST(test_window_trackable_rejects_tiny);
+    RUN_TEST(test_placement_changed);
 
     printf("\nhex and hashing\n");
     RUN_TEST(test_hex_equal);
