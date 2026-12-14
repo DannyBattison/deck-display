@@ -321,12 +321,13 @@ static BOOL RunSetup(BOOL forced) {
 
     wchar_t text[2400];
     _snwprintf(text, 2400,
-        L"%s\n\n%s\xB7 Start DeckDisplay automatically when you sign in to Windows (you can turn this off from the tray menu).\n\n"
-        L"While a Steam stream is running, DeckDisplay turns your real monitors off and uses a virtual display called \"%S\", "
-        L"then puts everything back when the stream ends.\n\nSet up now?",
-        has ? L"DeckDisplay is ready to finish setting up." : L"DeckDisplay needs a one-time setup.",
-        has ? L"" : L"\xB7 Install the Virtual Display Driver (0.2 MB, signed by SignPath Foundation) from github.com/VirtualDrivers/Virtual-Display-Driver. Windows will ask for permission, and may ask you to trust the publisher.\n",
-        DD_DISPLAY_NAME);
+        L"DeckDisplay makes Steam Remote Play fit your Steam Deck's screen.\n\n"
+        L"While you stream, it turns your monitors off and uses a virtual display called \"%S\". "
+        L"When the stream ends, it turns your monitors back on and puts your windows back where they were.\n\n%s",
+        DD_DISPLAY_NAME,
+        has ? L"The virtual display driver is already installed, so there is nothing to install.\n\nContinue?"
+            : L"To do this it needs to install the Virtual Display Driver (0.2 MB, open source, signed by SignPath Foundation). "
+              L"Windows will ask for permission, and may ask you to trust the publisher.\n\nInstall it now?");
     text[2399] = 0;
     if (MessageBoxW(NULL, text, L"DeckDisplay setup", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) != IDYES) { LogMsg(L"setup declined"); return FALSE; }
 
@@ -350,7 +351,7 @@ static BOOL RunSetup(BOOL forced) {
     BOOL relaunch = FALSE;
     wchar_t installed[MAX_PATH], self[MAX_PATH];
     GetModuleFileNameW(NULL, self, MAX_PATH);
-    if (MessageBoxW(NULL, L"Start DeckDisplay automatically when you sign in?\n\n(It will be copied to your AppData folder first. You can turn this off from the tray menu.)",
+    if (MessageBoxW(NULL, L"Start DeckDisplay automatically when you sign in to Windows?\n\nIt will run quietly in the tray. DeckDisplay will copy itself to your AppData folder so it keeps working if you move or delete this file. You can turn this off any time from the tray menu.",
                     L"DeckDisplay setup", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) == IDYES) {
         if (Setup_CopyToAppData(installed, MAX_PATH) && Setup_SetAutostart(TRUE, installed)) {
             LogMsg(L"setup: will start with Windows from %s", installed);
@@ -360,8 +361,8 @@ static BOOL RunSetup(BOOL forced) {
     HANDLE f = CreateFileW(g_donePath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f != INVALID_HANDLE_VALUE) CloseHandle(f);
     MessageBoxW(NULL,
-        L"Setup is finished.\n\nOne Steam setting to check: Settings > Remote Play > Advanced Host Options > \"Primary display while streaming\" should be set to Default. "
-        L"DeckDisplay handles the display switching itself.\n\nThe tray icon is your control panel.",
+        L"Setup is finished.\n\nOne thing to check in Steam: Settings > Remote Play > Advanced Host Options > \"Primary display while streaming\" should be Default. "
+        L"DeckDisplay switches the displays itself.\n\nRight-click the DeckDisplay icon in the system tray to turn it off or restore your displays.",
         L"DeckDisplay setup", MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
     if (relaunch) { ShellExecuteW(NULL, L"open", installed, NULL, NULL, SW_SHOWNORMAL); return TRUE; }
     return FALSE;
