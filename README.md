@@ -2,11 +2,17 @@
 
 # DeckDisplay
 
+## The problem
+
+Streaming games from a PC with an ultrawide or multi-monitor setup to a Steam Deck goes wrong in predictable ways: games open on the wrong monitor, the picture is squeezed into a thin strip with black bars, and your whole desktop is visible in the stream. Steam can't fix it, because many games ignore Windows' main display and open wherever they last were.
+
+## What DeckDisplay is
+
 A small Windows tray app that makes Steam Remote Play fit your Steam Deck's screen.
 
-## What it does
+## How it solves it
 
-While you stream a game, DeckDisplay turns your real monitors off and switches on a virtual display called **DeckDisplay**, set to your Deck's resolution. The game opens there and fills the Deck's screen, with no black bars and nothing opening on the wrong monitor. When the stream ends, your monitors and windows go back exactly as they were.
+While you stream, it turns your real monitors off and switches on a virtual display called **DeckDisplay**, set to your Deck's resolution. The game has nowhere else to open, so it fills the Deck's screen. When the stream ends, your monitors and windows go back exactly as they were.
 
 ## How it works
 
