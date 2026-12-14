@@ -321,7 +321,7 @@ static BOOL RunSetup(BOOL forced) {
 
     wchar_t text[2400];
     _snwprintf(text, 2400,
-        L"%s\n\n%s\xB7 Offer to start DeckDisplay when you sign in.\n\n"
+        L"%s\n\n%s\xB7 Start DeckDisplay automatically when you sign in to Windows (you can turn this off from the tray menu).\n\n"
         L"While a Steam stream is running, DeckDisplay turns your real monitors off and uses a virtual display called \"%S\", "
         L"then puts everything back when the stream ends.\n\nSet up now?",
         has ? L"DeckDisplay is ready to finish setting up." : L"DeckDisplay needs a one-time setup.",
