@@ -1,0 +1,62 @@
+name: CI
+
+# Build and test on every push and pull request.
+# Every commit that reaches main also publishes a GitHub release and refreshes the coverage badge.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create releases and to update the "badges" branch
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-test-release:
+    runs-on: windows-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Unit tests
+        shell: cmd
+        run: build.bat test
+
+      - name: Integration test (dry run, simulated Steam stream)
+        shell: pwsh
+        run: ./tests/integration/dryrun.ps1
+
+      - name: Test coverage
+        shell: pwsh
+        run: ./scripts/coverage.ps1 -InstallTool
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeckDisplay-${{ github.run_number }}
+          path: |
+            build/DeckDisplay.exe
+            build/coverage.xml
+            build/coverage-html
+          if-no-files-found: warn
+
+      - name: Publish coverage badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: ./scripts/publish-coverage-badge.ps1
+
+      - name: Publish release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: ./scripts/release.ps1
